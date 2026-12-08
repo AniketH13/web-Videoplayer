@@ -1,7 +1,4 @@
-import {
-  compressToEncodedURIComponent,
-  decompressFromEncodedURIComponent,
-} from 'lz-string';
+import LZString from 'lz-string';
 import type {
   PublishedQuizPayload,
   TriviaQuestion,
@@ -9,6 +6,9 @@ import type {
   VideoSource,
   VideoSourceType,
 } from '../types/trivia';
+
+const { compressToEncodedURIComponent, decompressFromEncodedURIComponent } =
+  LZString;
 
 export const AUDIENCE_QUERY_PARAM = 'q';
 
@@ -87,6 +87,7 @@ export function buildAudienceShareUrl(
 ): string {
   const encoded = encodeQuizPayload(payload);
   const url = new URL(baseHref ?? window.location.href);
+  url.pathname = url.pathname.replace(/\/admin\/?$/i, '/') || '/';
   url.search = '';
   url.hash = '';
   url.searchParams.set(AUDIENCE_QUERY_PARAM, encoded);
