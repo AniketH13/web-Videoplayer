@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AdminLoginGate } from './components/AdminLoginGate';
+import { AgeGateScreen } from './components/AgeGateScreen';
 import {
   clearAdminSession,
   isAdminSessionAuthenticated,
 } from './utils/adminAuth';
-import { EyeIcon, LockIcon, ShieldIcon } from './components/Icons';
+import { EyeIcon, ShieldIcon } from './components/Icons';
 import { PublishAudienceCard } from './components/PublishAudienceCard';
 import { ScoreHeader } from './components/ScoreHeader';
 import { SourceSelector } from './components/SourceSelector';
@@ -105,7 +106,6 @@ export function App() {
   const [ageVerified, setAgeVerified] = useState<boolean>(
     () => sessionStorage.getItem(AGE_VERIFIED_KEY) === 'yes'
   );
-  const [ageDeclined, setAgeDeclined] = useState(false);
 
   // Route & auth state
   const [urlQuizPayload, setUrlQuizPayload] =
@@ -368,44 +368,12 @@ export function App() {
 
   if (!isAdminRoute && !ageVerified) {
     return (
-      <div className="age-gate-screen">
-        <div className="card age-gate-card">
-          <div className="age-gate-brand">
-            <span className="tuborg-badge tuborg-badge-lg">TUBORG</span>
-            <span className="brand-sub">NEPAL</span>
-          </div>
-          <h1 className="age-gate-title">Are you of legal drinking age?</h1>
-          <p className="hint-text">
-            You must be 18 years or older to enter this Tuborg Nepal experience.
-          </p>
-          {ageDeclined ? (
-            <p className="form-error">
-              Sorry, this experience is restricted to viewers aged 18 and above.
-            </p>
-          ) : (
-            <div className="age-gate-actions">
-              <button
-                type="button"
-                className="btn-primary"
-                onClick={() => {
-                  sessionStorage.setItem(AGE_VERIFIED_KEY, 'yes');
-                  setAgeVerified(true);
-                }}
-              >
-                Yes, I am 18+
-              </button>
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={() => setAgeDeclined(true)}
-              >
-                No
-              </button>
-            </div>
-          )}
-          <p className="responsible-note">Enjoy Tuborg Responsibly.</p>
-        </div>
-      </div>
+      <AgeGateScreen
+        onVerified={() => {
+          sessionStorage.setItem(AGE_VERIFIED_KEY, 'yes');
+          setAgeVerified(true);
+        }}
+      />
     );
   }
 
@@ -590,19 +558,7 @@ export function App() {
 
         <footer className="campaign-footer">
           <span>TUBORG NEPAL &bull; OPEN TO MORE</span>
-          <span className="footer-right-group">
-            <span>Enjoy Responsibly &bull; For 18+ Only</span>
-            {!isAdminRoute && !isSharedAudienceLink && (
-              <button
-                type="button"
-                className="footer-admin-link"
-                onClick={() => navigateToRoute('/admin')}
-              >
-                <LockIcon className="icon-xs" />
-                <span>Admin</span>
-              </button>
-            )}
-          </span>
+          <span>Enjoy Responsibly &bull; For 18+ Only</span>
         </footer>
       </main>
     </div>

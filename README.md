@@ -102,6 +102,7 @@ VITE_ADMIN_PASSWORD=your_secure_password
 src/
 ├── components/
 │   ├── AdminLoginGate.tsx        # /admin username & password sign-in gate
+│   ├── AgeGateScreen.tsx         # Scrollable Birth Year Ladder age verification gate
 │   ├── Icons.tsx                 # Lightweight inline SVG icon components
 │   ├── PublishAudienceCard.tsx   # Audience link generator, preview & PNG QR code exporter
 │   ├── ScoreHeader.tsx           # Top campaign bar with quiz title, score & streak
