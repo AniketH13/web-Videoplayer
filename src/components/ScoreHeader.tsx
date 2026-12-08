@@ -5,6 +5,7 @@ interface ScoreHeaderProps {
   answeredCount: number;
   totalQuestions: number;
   streak: number;
+  quizTitle?: string;
   onResetQuiz: () => void;
 }
 
@@ -13,13 +14,16 @@ export function ScoreHeader({
   answeredCount,
   totalQuestions,
   streak,
+  quizTitle,
   onResetQuiz,
 }: ScoreHeaderProps) {
   return (
     <header className="top-bar">
       <div className="brand-block">
         <span className="tuborg-badge">TUBORG</span>
-        <span className="brand-sub">NEPAL &bull; TRIVIA</span>
+        <span className="brand-sub" title={quizTitle || 'NEPAL • TRIVIA'}>
+          {quizTitle?.trim() ? quizTitle.trim() : 'NEPAL \u2022 TRIVIA'}
+        </span>
       </div>
 
       <div className="score-Cluster">

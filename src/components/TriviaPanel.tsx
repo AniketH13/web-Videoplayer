@@ -3,6 +3,7 @@ import { formatTimestamp } from '../utils/urlParsers';
 import {
   CheckCircleIcon,
   ClockIcon,
+  LockIcon,
   PlayIcon,
   RotateCcwIcon,
   TrophyIcon,
@@ -16,6 +17,8 @@ interface TriviaPanelProps {
   currentTime: number;
   score: number;
   drivePreviewOnly?: boolean;
+  isAudienceMode?: boolean;
+  lockTimeline?: boolean;
   onSelectAnswer: (question: TriviaQuestion, optionIndex: number) => void;
   onContinuePlayback: () => void;
   onTriggerQuestionManually: (question: TriviaQuestion) => void;
@@ -29,17 +32,23 @@ export function TriviaPanel({
   currentTime,
   score,
   drivePreviewOnly,
+  isAudienceMode = false,
+  lockTimeline = false,
   onSelectAnswer,
   onContinuePlayback,
   onTriggerQuestionManually,
   onResetQuiz,
 }: TriviaPanelProps) {
-  const sortedQuestions = [...questions].sort((a, b) => a.timestamp - b.timestamp);
+  const sortedQuestions = [...questions].sort(
+    (a, b) => a.timestamp - b.timestamp
+  );
   const answeredCount = Object.keys(answeredMap).length;
   const totalQuestions = sortedQuestions.length;
   const allAnswered = totalQuestions > 0 && answeredCount >= totalQuestions;
 
   const nextUpcoming = sortedQuestions.find((q) => !answeredMap[q.id]);
+  const enforceQuestionLock =
+    Boolean(isAudienceMode && lockTimeline) && !drivePreviewOnly;
 
   if (activeQuestion) {
     const existingAnswer = answeredMap[activeQuestion.id];
@@ -58,7 +67,8 @@ export function TriviaPanel({
             Paused at {formatTimestamp(activeQuestion.timestamp)}
           </span>
           <span className="question-counter">
-            Question {questionNumber > 0 ? questionNumber : 1} of {totalQuestions}
+            Question {questionNumber > 0 ? questionNumber : 1} of{' '}
+            {totalQuestions}
           </span>
         </div>
 
@@ -120,14 +130,18 @@ export function TriviaPanel({
                   <XCircleIcon className="icon-sm" />
                   <span>
                     Not quite — correct answer:{' '}
-                    <strong>{activeQuestion.options[activeQuestion.correctIndex]}</strong>
+                    <strong>
+                      {activeQuestion.options[activeQuestion.correctIndex]}
+                    </strong>
                   </span>
                 </>
               )}
             </div>
 
             {activeQuestion.explanation && (
-              <p className="feedback-explanation">{activeQuestion.explanation}</p>
+              <p className="feedback-explanation">
+                {activeQuestion.explanation}
+              </p>
             )}
 
             <button
@@ -152,9 +166,20 @@ export function TriviaPanel({
       {totalQuestions === 0 ? (
         <div className="idle-row">
           <div>
-            <p className="idle-title">No trivia questions added yet</p>
+            <p className="idle-title">
+              {isAudienceMode
+                ? 'Enjoy the campaign video'
+                : 'No trivia questions added yet'}
+            </p>
             <p className="hint-text">
-              Open the <strong>Questions</strong> tab below to add trivia at any timestamp.
+              {isAudienceMode ? (
+                'No trivia prompts are scheduled for this video.'
+              ) : (
+                <>
+                  Open the <strong>Questions</strong> tab below to add trivia at
+                  any timestamp.
+                </>
+              )}
             </p>
           </div>
         </div>
@@ -172,7 +197,11 @@ export function TriviaPanel({
               </p>
             </div>
           </div>
-          <button type="button" className="btn-secondary btn-sm" onClick={onResetQuiz}>
+          <button
+            type="button"
+            className="btn-secondary btn-sm"
+            onClick={onResetQuiz}
+          >
             <RotateCcwIcon className="icon-xs" />
             <span>Play Again</span>
           </button>
@@ -186,7 +215,9 @@ export function TriviaPanel({
                 <p className="hint-text">
                   Tap the next question when the video reaches{' '}
                   <strong>
-                    {nextUpcoming ? formatTimestamp(nextUpcoming.timestamp) : 'the prompt'}
+                    {nextUpcoming
+                      ? formatTimestamp(nextUpcoming.timestamp)
+                      : 'the prompt'}
                   </strong>
                   :
                 </p>
@@ -195,11 +226,13 @@ export function TriviaPanel({
               <>
                 <p className="idle-title">
                   Trivia Ready Under Video &bull; Now at{' '}
-                  <span className="mono-time">{formatTimestamp(currentTime)}</span>
+                  <span className="mono-time">
+                    {formatTimestamp(currentTime)}
+                  </span>
                 </p>
                 {nextUpcoming && (
                   <p className="hint-text">
-                    Next question triggers automatically at{' '}
+                    Next question unlocks automatically at{' '}
                     <strong>{formatTimestamp(nextUpcoming.timestamp)}</strong> (
                     {answeredCount}/{totalQuestions} answered)
                   </p>
@@ -208,7 +241,7 @@ export function TriviaPanel({
             )}
           </div>
 
-          {nextUpcoming && (
+          {nextUpcoming && !enforceQuestionLock && (
             <button
               type="button"
               className="btn-secondary btn-sm"
@@ -228,20 +261,32 @@ export function TriviaPanel({
         <div className="timeline-pills" aria-label="Question markers">
           {sortedQuestions.map((q, idx) => {
             const ans = answeredMap[q.id];
+            const isLockedChip = enforceQuestionLock && !ans;
             let chipClass = 'q-chip';
             if (ans?.isCorrect) chipClass += ' q-chip-correct';
             else if (ans && !ans.isCorrect) chipClass += ' q-chip-wrong';
+            else if (isLockedChip) chipClass += ' q-chip-locked';
 
             return (
               <button
                 key={q.id}
                 type="button"
+                disabled={isLockedChip}
                 className={chipClass}
-                onClick={() => onTriggerQuestionManually(q)}
-                title={`Question ${idx + 1} at ${formatTimestamp(q.timestamp)}`}
+                onClick={() => {
+                  if (!isLockedChip) onTriggerQuestionManually(q);
+                }}
+                title={
+                  isLockedChip
+                    ? `Question ${idx + 1} unlocks when video reaches ${formatTimestamp(q.timestamp)}`
+                    : `Question ${idx + 1} at ${formatTimestamp(q.timestamp)}`
+                }
               >
+                {isLockedChip && <LockIcon className="icon-xs" />}
                 <span>Q{idx + 1}</span>
-                <span className="mono-time">{formatTimestamp(q.timestamp)}</span>
+                <span className="mono-time">
+                  {formatTimestamp(q.timestamp)}
+                </span>
               </button>
             );
           })}
