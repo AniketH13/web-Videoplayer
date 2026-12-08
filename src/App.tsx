@@ -356,7 +356,17 @@ export function App() {
   const score = Object.values(answeredMap).filter((r) => r.isCorrect).length;
   const answeredCount = Object.keys(answeredMap).length;
 
-  if (!ageVerified) {
+  // Gate /admin behind username & password authentication (no 18+ age prompt on /admin)
+  if (isAdminRoute && !adminAuthed) {
+    return (
+      <AdminLoginGate
+        onAuthenticated={() => setAdminAuthed(true)}
+        onExitToAudience={() => navigateToRoute('/')}
+      />
+    );
+  }
+
+  if (!isAdminRoute && !ageVerified) {
     return (
       <div className="age-gate-screen">
         <div className="card age-gate-card">
@@ -396,16 +406,6 @@ export function App() {
           <p className="responsible-note">Enjoy Tuborg Responsibly.</p>
         </div>
       </div>
-    );
-  }
-
-  // Gate /admin behind username & password authentication
-  if (isAdminRoute && !adminAuthed) {
-    return (
-      <AdminLoginGate
-        onAuthenticated={() => setAdminAuthed(true)}
-        onExitToAudience={() => navigateToRoute('/')}
-      />
     );
   }
 
